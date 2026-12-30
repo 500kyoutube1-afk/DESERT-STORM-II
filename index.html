@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DESERT STORM II — Baghdad 2003</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17130e;font-family:Tahoma,Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;color:#fff;pointer-events:none;text-shadow:0 2px 5px #000}
+.top{display:flex;justify-content:space-between;gap:8px;padding:10px;align-items:flex-start}.panel{background:#101714cf;border:1px solid #c59a58a6;border-radius:9px;padding:8px 11px;box-shadow:0 4px 18px #0007}.brand{font-weight:900;letter-spacing:1.5px;color:#f4c36a;font-size:clamp(13px,3vw,21px)}.small{font-size:10px;color:#d8d1c4;margin-top:3px}.stat{font-size:12px;font-weight:bold}.bar{height:6px;background:#342e24;border-radius:8px;margin-top:5px;width:100px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#b84b2c,#e9bf64)}
+#mission{position:absolute;top:82px;right:10px;max-width:min(310px,70vw);line-height:1.55;font-size:12px;background:#101714c9;border-right:3px solid #d5a44e;padding:8px 11px;border-radius:6px}
+#story{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,90vw);text-align:center;font-size:clamp(16px,3.5vw,23px);font-weight:bold;color:#ffe0a0;line-height:1.7;opacity:0;transition:opacity .25s}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;color:#fff9}
+#bottom{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 13px}
+#stick{width:116px;height:116px;border:2px solid #ffffff66;border-radius:50%;background:#10171477;pointer-events:auto;position:relative}#nub{position:absolute;width:44px;height:44px;border-radius:50%;background:#d4b16a99;border:2px solid #ffe1a0;left:34px;top:34px}
+#buttons{display:flex;align-items:end;gap:9px;pointer-events:auto}button{font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;touch-action:none}#fire{width:72px;height:72px;border-radius:50%;border:2px solid #ffe1a0;background:radial-gradient(circle,#d9943b,#682914);font-size:13px}#reload,#interact{height:48px;min-width:57px;border-radius:9px;border:1px solid #ddd;background:#20251edb;font-size:10px}#interact{display:none;background:#80602a}
+#start{position:fixed;inset:0;background:linear-gradient(#080b0dcc,#21180dcc);display:flex;align-items:center;justify-content:center;color:white;text-align:center;z-index:5;padding:18px}
+#box{max-width:490px;background:#101714f2;border:1px solid #c99a4d;border-radius:16px;padding:23px;box-shadow:0 20px 80px #000}
+h1{font-size:clamp(31px,9vw,55px);line-height:.95;margin:0;color:#f2bd59;text-shadow:0 4px 0 #573411,0 0 25px #d77a24;direction:ltr}
+#box p{color:#e2ddd4;line-height:1.8;font-size:13px}#go{border:0;border-radius:8px;padding:14px 32px;background:linear-gradient(#f6c96d,#a95c1c);font-size:17px;color:#201408;text-shadow:none}
+#toast{position:fixed;left:50%;bottom:145px;transform:translateX(-50%);background:#101714d9;border:1px solid #d5a44e;border-radius:8px;padding:8px 14px;color:#ffe1a0;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+@media(min-width:800px){#stick{width:140px;height:140px}#nub{left:46px;top:46px}}
+#game:after{content:'';position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#24180a22,transparent 28%,transparent 70%,#17100b44);box-shadow:inset 0 0 100px #1c120866}\n</style></head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top">
+  <div class="panel"><div class="brand">DESERT STORM II</div><div class="small">BAGHDAD • 2003 // STORY MODE</div></div>
+  <div class="panel"><div class="stat">الصحة <span id="hp">100</span>%</div><div class="bar"><div class="fill" id="health"></div></div><div class="small">العتاد <span id="ammo">24</span> / 96</div></div>
+  <div class="panel"><div class="stat">المهمة <span id="progress">0/3</span></div><div class="small">ملفات ضايعة</div></div>
+ </div>
+ <div id="mission"><b style="color:#f3c36c">الفصل الأول: ظلال بغداد</b><br><span id="objective">لكَط 3 ملفات من المنطقة، وبعدين روح لمكان الإخلاء.</span></div>
+ <div id="cross">＋</div><div id="story"></div>
+ <div id="bottom"><div id="stick"><div id="nub"></div></div><div id="buttons"><button id="interact">تفاعل</button><button id="reload">تعبئة</button><button id="fire">إطلاق</button></div></div>
+</div><div id="toast"></div>
+<div id="start"><div id="box"><h1>DESERT<br>STORM II</h1><p><b style="color:#f1c36b">حكاية بغداد — 2003</b><br>هاي حكاية خيالية تصير ببغداد سنة 2003. تلعب بشخصية شاب عراقي يحاول يحمي أهله ويساعد أهل منطقته وسط الفوضى، ويدوّر على ملفات تكشف شصار بالمفقودين.</p><p>منظور الشخص الثالث • شوارع بغداد • حوارات عراقية • مهمات وتحكم للموبايل</p><button id="go">يلا نبدأ</button><p style="font-size:10px;color:#aaa">نسخة تجريبية — الأحداث والشخصيات خيالية</p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.getElementById('game'),scene=new THREE.Scene();scene.background=new THREE.Color(0xb98551);scene.fog=new THREE.Fog(0xb98551,.012,115);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.setClearColor(0xb98551);host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffe4bd,0x55402b,2));const sun=new THREE.DirectionalLight(0xffd4a0,3);sun.position.set(-22,35,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const sand=mat(0xb68a58),wall=mat(0xc6a77c),dark=mat(0x30312c),cloth=mat(0x5d6348),skin=mat(0x986f50),enemyMat=mat(0x454a42),metal=mat(0x454c4a,.45,.65),glass=mat(0x40505a,.25,.3);
+let floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),sand);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+function box(x,y,z,w,h,d,m,rot=0){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=rot;o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function building(x,z,w,h,d,rot=0){box(x,h/2,z,w,h,d,wall,rot);for(let y=1.5;y<h-1;y+=2.5)for(let xx=-w/2+1;xx<w/2-0.5;xx+=2.5){let win=box(x+xx*Math.cos(rot),y,z-xx*Math.sin(rot),.9,1.1,.08,glass,rot)}box(x,h+.2,z,w+.3,.4,d+.3,mat(0x80684e),rot)}
+// Iraqi urban street, low buildings, alleys, streetlights and debris
+building(-12,-12,13,9,12,.05);building(13,-16,15,11,13,-.08);building(-18,12,12,8,14,.1);building(18,13,14,9,12,-.1);building(0,-38,18,12,10,0);building(-32,-28,12,10,16,.15);building(33,-32,14,9,14,-.1);
+for(let i=0;i<45;i++){let x=(Math.random()-.5)*95,z=(Math.random()-.5)*95;if(Math.abs(x)<5&&Math.abs(z)<12)continue;let r=.3+Math.random()*1.3,o=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),mat(0x665744));o.position.set(x,r*.5,z);o.castShadow=true;scene.add(o)}
+// abandoned vehicle
+function car(x,z,rot){let g=new THREE.Group();let base=new THREE.Mesh(new THREE.BoxGeometry(3.4,1,5.2),mat(0x514e3d));base.position.y=.8;g.add(base);let cabin=new THREE.Mesh(new THREE.BoxGeometry(2.8,1,2.6),mat(0x5e604f));cabin.position.set(0,1.7,-.2);g.add(cabin);for(let xx of [-1.65,1.65])for(let zz of [-1.7,1.7]){let wh=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,12),dark);wh.rotation.z=Math.PI/2;wh.position.set(xx,.5,zz);g.add(wh)}g.position.set(x,0,z);g.rotation.y=rot;scene.add(g)}car(-5,-20,.4);car(9,24,-.8);
+for(let x of [-27,27]){let pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,8,8),dark);pole.position.set(x,4,-4);scene.add(pole);let lamp=new THREE.Mesh(new THREE.BoxGeometry(.8,.2,.4),mat(0xaaa18b));lamp.position.set(x,8,-4);scene.add(lamp)}
+// player character: visible third-person Iraqi protagonist
+const player=new THREE.Group();scene.add(player);
+let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,5,10),cloth);torso.position.y=1.45;torso.castShadow=true;player.add(torso);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);head.position.y=2.2;player.add(head);
+let hair=new THREE.Mesh(new THREE.SphereGeometry(.3,16,8,0,Math.PI*2,0,Math.PI/2),dark);hair.position.y=2.28;player.add(hair);
+for(let x of [-.22,.22]){let leg=new THREE.Mesh(new THREE.BoxGeometry(.25,.8,.3),mat(0x393d32));leg.position.set(x,.48,0);player.add(leg);let boot=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.46),dark);boot.position.set(x,.12,-.08);player.add(boot)}
+let pack=new THREE.Mesh(new THREE.BoxGeometry(.65,.7,.25),mat(0x4c4c37));pack.position.set(0,1.45,.42);player.add(pack);
+let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.62,4,8),cloth);arm.position.set(.48,1.48,-.05);arm.rotation.z=-.65;player.add(arm);
+let rifle=new THREE.Group();let rb=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,.9),metal);rb.position.z=-.3;rifle.add(rb);let barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.6,8),dark);barrel.rotation.x=Math.PI/2;barrel.position.z=-.95;rifle.add(barrel);rifle.position.set(.35,1.55,-.3);player.add(rifle);
+const state={hp:100,ammo:24,score:0,yaw:0,pitch:0,files:0,active:false,won:false};player.position.set(0,0,9);
+const cameraOffset=new THREE.Vector3(0,4.1,7.2);
+const enemies=[];function spawnEnemy(x,z){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.72,4,8),enemyMat);body.position.y=1.3;g.add(body);let h=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),skin);h.position.y=2.05;g.add(h);let helm=new THREE.Mesh(new THREE.SphereGeometry(.29,12,8,0,Math.PI*2,0,Math.PI/2),dark);helm.position.y=2.12;g.add(helm);let legs=new THREE.Mesh(new THREE.BoxGeometry(.56,.7,.34),dark);legs.position.y=.5;g.add(legs);let gun=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.9),metal);gun.position.set(.34,1.4,-.1);g.add(gun);g.position.set(x,0,z);scene.add(g);enemies.push({g,hp:4,cool:1+Math.random()*2})}
+spawnEnemy(-8,-4);spawnEnemy(10,-8);spawnEnemy(-24,3);spawnEnemy(23,4);spawnEnemy(4,-31);
+const files=[];for(let p of [[-10,-27],[17,-25],[-27,22]]){let g=new THREE.Group();let cube=new THREE.Mesh(new THREE.BoxGeometry(.65,.55,.12),mat(0xd2ad61,.6));cube.position.y=.7;g.add(cube);let glow=new THREE.PointLight(0xe6b45a,1.5,5);glow.position.y=1;g.add(glow);g.position.set(p[0],0,p[1]);scene.add(g);files.push(g)}
+const exit=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.12,24),mat(0x4c9a64));exit.position.set(0,.08,-45);scene.add(exit);let exitLight=new THREE.PointLight(0x54ff9a,2,10);exitLight.position.set(0,2,-45);scene.add(exitLight);
+let joy={x:0,y:0},sid=null,lookId=null,lx=0,ly=0,last=performance.now(),toastTimer;
+const $=id=>document.getElementById(id);
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1800)}
+function hud(){$('hp').textContent=Math.max(0,Math.ceil(state.hp));$('health').style.width=Math.max(0,state.hp)+'%';$('ammo').textContent=state.ammo;$('progress').textContent=state.files+'/3'}
+function story(t){$('story').textContent=t;$('story').style.opacity=1;setTimeout(()=>$('story').style.opacity=0,3400)}
+function shoot(){if(!state.active||state.ammo<=0){if(state.ammo<=0)toast('العتاد نفدت — اضغط تعبئة');return}state.ammo--;hud();rifle.rotation.x=-.08;setTimeout(()=>rifle.rotation.x=0,90);let dir=new THREE.Vector3();camera.getWorldDirection(dir);let ray=new THREE.Raycaster(camera.position,dir,0,45);let meshes=[];enemies.forEach(e=>e.g.traverse(o=>{if(o.isMesh)meshes.push({o,e})}));let hit=ray.intersectObjects(meshes.map(x=>x.o));if(hit.length){let target=meshes.find(x=>x.o===hit[0].object);if(target){target.e.hp--;if(target.e.hp<=0){scene.remove(target.e.g);enemies.splice(enemies.indexOf(target.e),1);toast('خلصت من واحد من المسلحين');}}}}
+function reload(){if(state.ammo===24)return;toast('جاري تعبئة العتاد...');setTimeout(()=>{state.ammo=24;hud()},950)}
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});$('reload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
+const stick=$('stick'),nub=$('nub');stick.addEventListener('pointerdown',e=>{sid=e.pointerId;stick.setPointerCapture(sid);joyMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===sid)joyMove(e)});function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),k=Math.min(1,48/(l||1));joy.x=dx*k/48;joy.y=dy*k/48;nub.style.transform=`translate(${joy.x*39}px,${joy.y*39}px)`}function joyReset(){sid=null;joy={x:0,y:0};nub.style.transform=''}stick.addEventListener('pointerup',joyReset);stick.addEventListener('pointercancel',joyReset);
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.4)return;lookId=e.pointerId;lx=e.clientX;ly=e.clientY;renderer.domElement.setPointerCapture(lookId)});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;state.yaw-=(e.clientX-lx)*.005;state.pitch=Math.max(-.28,Math.min(.48,state.pitch+(e.clientY-ly)*.003));lx=e.clientX;ly=e.clientY});renderer.domElement.addEventListener('pointerup',()=>lookId=null);
+addEventListener('keydown',e=>{if(e.key==='r')reload();if(e.key===' ' )shoot()});
+$('interact').addEventListener('pointerdown',()=>{if(state.files===3&&player.position.distanceTo(exit.position)<4)finish()});
+function finish(){state.active=false;story('انتهت المهمة الأولى — وصلت الملفات إلى الصحفي المحلي.');setTimeout(()=>{$('start').style.display='flex';$('box').innerHTML='<h1>MISSION COMPLETE</h1><p>عاشت إيدك! جمعت الملفات ووصلت لمكان الإخلاء. بس هاي بعدهه البداية... وبغداد بيها أسرار هواية.</p><button id="go">إعادة الفصل</button>';document.getElementById('go').onclick=()=>location.reload()},1800)}
+$('go').onclick=()=>{$('start').style.display='none';state.active=true;story('بغداد، 2003... الوضع متوتر والناس خايفة. لازم تلكى الملفات الثلاثة وتساعد أهل منطقتك يعرفون مصير المفقودين.');setTimeout(()=>toast('حرّك بالشاشة، ولكَط العلامات الذهبية حتى تجمع الملفات.'),1800)};
+function animate(now){requestAnimationFrame(animate);let dt=Math.min(.04,(now-last)/1000);last=now;if(state.active){let f=new THREE.Vector3(-Math.sin(state.yaw),0,-Math.cos(state.yaw)),r=new THREE.Vector3(Math.cos(state.yaw),0,-Math.sin(state.yaw));let v=f.multiplyScalar(-joy.y).add(r.multiplyScalar(joy.x));if(v.length()>1)v.normalize();player.position.addScaledVector(v,dt*5.3);player.position.x=THREE.MathUtils.clamp(player.position.x,-43,43);player.position.z=THREE.MathUtils.clamp(player.position.z,-50,42);if(v.length()>.05)player.rotation.y=Math.atan2(-v.x,-v.z);
+let target=player.position.clone().add(new THREE.Vector3(0,1.6,0));let desired=player.position.clone().add(new THREE.Vector3(Math.sin(state.yaw)*cameraOffset.z,cameraOffset.y,Math.cos(state.yaw)*cameraOffset.z));desired.y+=state.pitch*3;camera.position.lerp(desired,.14);camera.lookAt(target.clone().add(new THREE.Vector3(-Math.sin(state.yaw)*2, state.pitch*2,-Math.cos(state.yaw)*2)));
+for(let e of enemies){let d=e.g.position.distanceTo(player.position);if(d>3.8){let dx=player.position.x-e.g.position.x,dz=player.position.z-e.g.position.z;e.g.position.x+=dx/d*dt*.7;e.g.position.z+=dz/d*dt*.7;e.g.rotation.y=Math.atan2(-dx,-dz)}else{e.cool-=dt;if(e.cool<=0){state.hp-=4;e.cool=1.7;hud();toast('انتبه! دا يضربون عليك!');if(state.hp<=0){state.active=false;story('انصبت بالميدان... جرّب مرة ثانية');setTimeout(()=>location.reload(),2200)}}}}
+files.forEach(g=>{g.rotation.y+=dt*.8;if(g.visible&&player.position.distanceTo(g.position)<2.5){g.visible=false;state.files++;hud();toast('لكَيت الملف رقم '+state.files+' من 3');if(state.files===3){$('objective').textContent='جمعت الملفات كلهن. هسه روح لمكان الإخلاء الأخضر.';story('تمام، جمعنا الأدلة! يلا على مكان الإخلاء!')}}});
+let near=state.files===3&&player.position.distanceTo(exit.position)<4;$('interact').style.display=near?'block':'none';if(near)$('objective').textContent='وصلت لمكان الإخلاء. اضغط «تفاعل» حتى نكمل.';
+}
+renderer.render(scene,camera)}requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});hud();
+</script></body></html>
